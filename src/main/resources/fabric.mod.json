@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "mangoclient",
+	"version": "${version}",
+	"name": "Mango Client",
+	"description": "Ein PvP- und Utility-Client mit HUD, Zoom, Fullbright und Toggle Sprint.",
+	"authors": ["Mango Client Team"],
+	"license": "MIT",
+	"icon": "assets/mangoclient/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["de.mangoclient.MangoClient"]
+	},
+	"mixins": [
+		{ "config": "mangoclient.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

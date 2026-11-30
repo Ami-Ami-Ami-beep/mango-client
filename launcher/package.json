@@ -1,0 +1,15 @@
+{
+  "name": "mango-launcher",
+  "productName": "Mango Launcher",
+  "version": "1.0.0",
+  "description": "Desktop-Launcher für den Mango Client (Minecraft 26.3 + Fabric)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}

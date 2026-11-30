@@ -1,0 +1,51 @@
+# Mango Launcher
+
+Eigener Desktop-Launcher für den Mango Client (Minecraft 26.3 + Fabric).
+
+## Starten
+
+- Doppelklick auf **`Mango Launcher starten.bat`**
+- oder im Terminal in diesem Ordner: `npm install` (einmalig), dann `npm start`
+
+Beim ersten LAUNCH lädt der Launcher Minecraft 26.3, Fabric Loader 0.20.1 und Fabric API
+0.167.0+26.3 von den offiziellen Servern (Mojang, FabricMC, Modrinth) herunter. Danach kopiert er
+`../build/libs/mango-client-1.0.0.jar` ins Profil und startet das Spiel. Spieldateien liegen in
+`C:\Users\<Name>\.mangolauncher` (jedes Profil unter `instances\<id>`).
+
+## Aufbau
+
+| Datei | Aufgabe |
+|---|---|
+| `main.js` | Hauptprozess: Fenster, Einstellungen, Profile, Spielstart, Login |
+| `preload.js` | sichere Brücke zwischen Oberfläche und Hauptprozess |
+| `src/core/minecraft.js` | Download von Spiel, Bibliotheken, Assets, Fabric + Java-Start |
+| `src/core/auth.js` | Microsoft-Login (offizieller Device-Code-Ablauf) |
+| `src/core/store.js` | Speichert Einstellungen und Profile (`launcher.json`) |
+| `renderer/` | Oberfläche (HTML, CSS, JS) |
+
+## Mods, Ressourcenpakete, Shader
+
+Seite **MODS → Entdecken**: Kategorien (PvP, Performance, HUD …), Suche, Quelle Modrinth oder
+CurseForge. „Installieren“ lädt die passende Version fürs aktive Profil samt Pflicht-Abhängigkeiten.
+Shader installieren automatisch Iris + Sodium mit. CurseForge braucht einen eigenen API-Schlüssel
+(kostenlos unter console.curseforge.com, eintragen unter Einstellungen → Erweitert), Modrinth nicht.
+
+## Java
+
+Automatisch: Der Launcher nimmt ein installiertes Java mit passender Version oder lädt die
+offizielle Java-Laufzeit von Mojang nach `.mangolauncher\runtime`. Ein eigener Pfad ist nur unter
+„Erweitert“ nötig.
+
+## Konto
+
+- **Offline (Test):** nur für lokale Tests, Einzelspieler funktioniert, Online-Server nicht.
+- **Microsoft:** Anmeldung nur auf der offiziellen Microsoft-Seite per Code, der Launcher fragt und
+  speichert nie ein Passwort. Dafür braucht es eine eigene Azure-App-Registrierung
+  (Client-ID unter Einstellungen → Microsoft-Konto) mit erlaubten „öffentlichen Clientflows“, die
+  Mojang für die Minecraft-API freigeschaltet hat. Gespeichert wird nur ein Refresh-Token,
+  verschlüsselt durch Windows.
+
+## Entwickler-Test
+
+`MANGO_AUTOTEST=<Ordner> npm start` macht Bildschirmfotos aller Seiten, drückt LAUNCH und wartet,
+bis Minecraft geladen ist (Ergebnis in `<Ordner>/result.json`).

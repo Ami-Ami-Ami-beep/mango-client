@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://cdn.modrinth.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Mango Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Titelleiste -->
+  <header class="titlebar">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="" class="brand-logo">
+      <span class="brand-name">MANGO <b>LAUNCHER</b></span>
+    </div>
+    <div class="titlebar-right">
+      <button class="account-chip" id="accountChip" title="Konto">
+        <span class="avatar" id="accAvatar">M</span>
+        <span class="acc-text">
+          <span class="acc-name" id="accName">MangoSpieler</span>
+          <span class="acc-type" id="accType">Offline</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="win-buttons">
+        <button id="winMin" title="Minimieren"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button id="winMax" title="Maximieren"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+        <button id="winClose" class="close" title="Schließen"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Icon-Leiste -->
+  <nav class="sidebar">
+    <div class="nav-indicator" id="navIndicator"></div>
+    <button class="nav-item active" data-page="play">
+      <svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>
+      <span>SPIELEN</span>
+    </button>
+    <button class="nav-item" data-page="profiles">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>PROFILE</span>
+    </button>
+    <button class="nav-item" data-page="mods">
+      <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+      <span>MODS</span>
+    </button>
+    <div class="nav-spacer"></div>
+    <button class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>EINSTELL.</span>
+    </button>
+  </nav>
+
+  <main class="content">
+    <!-- SPIELEN -->
+    <section class="page active" id="page-play">
+      <div class="hero">
+        <div class="hero-logo-wrap">
+          <div class="hero-ring"></div>
+          <img src="../assets/icon.png" alt="Mango" class="hero-logo">
+        </div>
+        <h1 class="hero-title">MANGO <span>CLIENT</span></h1>
+        <p class="hero-sub" id="heroSub">Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.167.0</p>
+
+        <div class="launch-area">
+          <button class="profile-picker" id="profilePicker">
+            <span class="pp-label">PROFIL</span>
+            <span class="pp-name" id="ppName">Mango Client</span>
+            <span class="pp-ver" id="ppVer">26.3</span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="profile-menu" id="profileMenu"></div>
+
+          <button class="launch-btn" id="launchBtn">
+            <span class="launch-fill" id="launchFill"></span>
+            <span class="launch-shine"></span>
+            <span class="launch-text" id="launchText">LAUNCH</span>
+          </button>
+          <div class="launch-status" id="launchStatus">Bereit zum Spielen</div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-card" style="--i:0">
+          <div class="ic-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9h8M8 13h5"/></svg></div>
+          <div><b>Mod-Menü</b><p>Mit <kbd>Rechts-Shift</kbd> im Spiel öffnen</p></div>
+        </div>
+        <div class="info-card" style="--i:1">
+          <div class="ic-icon"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h4a3 3 0 0 1 3 3v4"/></svg></div>
+          <div><b>HUD-Editor</b><p>Anzeigen frei verschieben</p></div>
+        </div>
+        <div class="info-card" style="--i:2">
+          <div class="ic-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" class="fill"/></svg></div>
+          <div><b>Akzentfarben</b><p>Passend zum Launcher</p></div>
+        </div>
+      </div>
+
+      <details class="log-box" id="logBox">
+        <summary>Spiel-Protokoll</summary>
+        <pre id="logOut"></pre>
+      </details>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="page-profiles">
+      <div class="page-head">
+        <div>
+          <h2>Profile</h2>
+          <p class="muted">Jedes Profil hat einen eigenen Spielordner mit Welten, Einstellungen und Mods.</p>
+        </div>
+        <div class="head-actions">
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="profileSearch" placeholder="Profile suchen…" autocomplete="off">
+          </label>
+          <button class="btn primary" id="newProfileBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Profil</button>
+        </div>
+      </div>
+      <div class="cards" id="profileCards"></div>
+      <div class="empty hidden" id="profileEmpty">Kein Profil passt zur Suche.</div>
+    </section>
+
+    <!-- MODS -->
+    <section class="page" id="page-mods">
+      <div class="page-head">
+        <div>
+          <h2>Mods &amp; Pakete</h2>
+          <p class="muted" id="modsSub">Für das aktive Profil.</p>
+        </div>
+        <div class="seg" id="modsTabs">
+          <button class="active" data-view="discover">Entdecken</button>
+          <button data-view="installed">Installiert <span class="count" id="installedCount">0</span></button>
+          <span class="seg-ink"></span>
+        </div>
+      </div>
+
+      <!-- Entdecken -->
+      <div class="mods-view active" id="view-discover">
+        <div class="toolbar">
+          <div class="seg small" id="typeTabs">
+            <button class="active" data-type="mod">Mods</button>
+            <button data-type="resourcepack">Ressourcenpakete</button>
+            <button data-type="shader">Shader</button>
+            <span class="seg-ink"></span>
+          </div>
+          <label class="search grow">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="discoverSearch" placeholder="Suchen …" autocomplete="off">
+          </label>
+          <div class="source-pick" id="sourcePick">
+            <button class="active" data-source="modrinth" title="Modrinth">Modrinth</button>
+            <button data-source="curseforge" title="CurseForge">CurseForge</button>
+          </div>
+        </div>
+        <div class="chips" id="categoryChips"></div>
+        <div class="results" id="results"></div>
+        <div class="results-foot"><button class="btn hidden" id="moreBtn">Mehr laden</button></div>
+      </div>
+
+      <!-- Installiert -->
+      <div class="mods-view" id="view-installed">
+        <div class="toolbar">
+          <div class="chips no-margin" id="installedFilter">
+            <button class="chip active" data-filter="all">Alle</button>
+            <button class="chip" data-filter="mod">Mods</button>
+            <button class="chip" data-filter="resourcepack">Ressourcenpakete</button>
+            <button class="chip" data-filter="shader">Shader</button>
+          </div>
+          <button class="btn small" id="openModsBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner öffnen</button>
+        </div>
+        <div class="mod-list" id="modList"></div>
+        <div class="empty hidden" id="modsEmpty">Hier ist noch nichts. Unter „Entdecken“ findest du Mods, Ressourcenpakete und Shader.</div>
+      </div>
+    </section>
+
+    <!-- EINSTELLUNGEN -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><h2>Einstellungen</h2><p class="muted">Werden automatisch gespeichert.</p></div></div>
+      <div class="settings">
+        <div class="set-card" style="--i:0">
+          <h3>Design</h3>
+          <div class="set-row">
+            <div><b>Akzentfarbe</b><p>Färbt den ganzen Launcher ein.</p></div>
+            <div class="swatches" id="swatches"></div>
+          </div>
+          <div class="set-row">
+            <div><b>Animationen</b><p>Weiche Übergänge und Effekte.</p></div>
+            <label class="switch"><input type="checkbox" id="animToggle"><span></span></label>
+          </div>
+        </div>
+
+        <div class="set-card" style="--i:1">
+          <h3>Spiel</h3>
+          <div class="set-row column">
+            <div class="row-between"><div><b>Arbeitsspeicher (RAM)</b><p>So viel Speicher darf Minecraft benutzen.</p></div><span class="ram-value" id="ramValue">4.0 GB</span></div>
+            <input type="range" id="ramSlider" min="1024" max="16384" step="512" class="slider">
+            <div class="ram-scale"><span>1 GB</span><span id="ramMaxLabel">16 GB</span></div>
+          </div>
+          <div class="set-row">
+            <div><b>Launcher beim Spielen ausblenden</b><p>Kommt nach dem Beenden des Spiels zurück.</p></div>
+            <label class="switch"><input type="checkbox" id="hideToggle"><span></span></label>
+          </div>
+        </div>
+
+        <details class="set-card advanced" style="--i:2" id="advanced">
+          <summary><h3>Erweitert</h3><span class="muted small">Musst du normalerweise nicht anfassen</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="set-row">
+            <div><b>Java automatisch</b><p id="javaInfo">Der Launcher sucht Java selbst oder lädt es herunter.</p></div>
+            <label class="switch"><input type="checkbox" id="javaAuto"><span></span></label>
+          </div>
+          <div class="set-row column" id="javaManual">
+            <div><b>Eigener Java-Pfad</b><p>Nur nötig, wenn du ein bestimmtes Java benutzen willst (<code>javaw.exe</code>).</p></div>
+            <div class="path-input">
+              <span class="path-state" id="javaState"></span>
+              <input id="javaPath" spellcheck="false">
+              <button class="btn small" id="javaBrowse">Durchsuchen</button>
+            </div>
+          </div>
+          <div class="set-row column">
+            <div><b>Mango-Client-Datei</b><p>Leer lassen = automatisch die gebaute Mod aus dem Projekt.</p></div>
+            <div class="path-input">
+              <span class="path-state" id="modState"></span>
+              <input id="modPath" spellcheck="false">
+              <button class="btn small" id="modBrowse">Durchsuchen</button>
+            </div>
+          </div>
+          <div class="set-row column">
+            <div><b>CurseForge-API-Schlüssel</b><p>Nur für Downloads von CurseForge. Kostenlos unter console.curseforge.com, Modrinth braucht keinen.</p></div>
+            <div class="path-input"><input id="cfKey" type="password" placeholder="Schlüssel einfügen" spellcheck="false"></div>
+          </div>
+          <div class="set-row column">
+            <div><b>Azure-Client-ID (Microsoft-Login)</b><p>Für den offiziellen Microsoft-Login braucht es eine eigene, von Mojang freigeschaltete Azure-App. Ohne sie gibt es nur den Offline-/Testmodus.</p></div>
+            <div class="path-input"><input id="clientId" placeholder="z. B. 00000000-0000-0000-0000-000000000000" spellcheck="false"></div>
+          </div>
+        </details>
+        <p class="muted small center" id="rootInfo"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialoge -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="profileModal">
+      <h3 id="pmTitle">Neues Profil</h3>
+      <label class="field"><span>Name</span><input id="pmName" maxlength="40"></label>
+      <label class="field"><span>Minecraft-Version</span><select id="pmVersion"></select></label>
+      <div class="set-row compact">
+        <div><b>Mango Client laden</b><p id="pmMangoHint">Nur mit Minecraft 26.3 verfügbar.</p></div>
+        <label class="switch"><input type="checkbox" id="pmMango"><span></span></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close>Abbrechen</button>
+        <button class="btn primary" id="pmSave">Speichern</button>
+      </div>
+    </div>
+
+    <div class="modal" id="accountModal">
+      <h3>Konto</h3>
+      <div class="tabs">
+        <button class="tab active" data-tab="ms">Microsoft</button>
+        <button class="tab" data-tab="offline">Offline (Test)</button>
+        <span class="tab-ink"></span>
+      </div>
+      <div class="tab-page active" data-tabpage="ms">
+        <p class="muted">Die Anmeldung läuft komplett auf der offiziellen Microsoft-Seite. Der Launcher sieht und speichert dein Passwort nie.</p>
+        <div id="msIdle">
+          <button class="btn primary wide" id="msLoginBtn">
+            <svg viewBox="0 0 24 24" class="ms-logo"><path d="M3 3h8.5v8.5H3z" fill="#f25022"/><path d="M12.5 3H21v8.5h-8.5z" fill="#7fba00"/><path d="M3 12.5h8.5V21H3z" fill="#00a4ef"/><path d="M12.5 12.5H21V21h-8.5z" fill="#ffb900"/></svg>
+            Mit Microsoft anmelden
+          </button>
+        </div>
+        <div id="msCode" class="hidden">
+          <p>1. Öffne <b id="msUri">microsoft.com/link</b><br>2. Gib diesen Code ein:</p>
+          <div class="device-code" id="msUserCode">––––––</div>
+          <button class="btn primary wide" id="msOpenBtn">Code kopieren &amp; Seite öffnen</button>
+          <div class="waiting"><span class="spinner"></span>Warte auf Anmeldung…</div>
+          <button class="btn ghost wide" id="msCancelBtn">Abbrechen</button>
+        </div>
+      </div>
+      <div class="tab-page" data-tabpage="offline">
+        <p class="muted">Nur für lokale Tests: Einzelspieler funktioniert, Online-Server lehnen Offline-Konten ab.</p>
+        <label class="field"><span>Spielername</span><input id="offlineName" maxlength="16" placeholder="MangoSpieler"></label>
+        <button class="btn primary wide" id="offlineSave">Übernehmen</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="logoutBtn">Abmelden</button>
+        <button class="btn" data-close>Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
