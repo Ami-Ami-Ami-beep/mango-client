@@ -146,6 +146,24 @@ function remove(gameDir, type, file) {
   writeIndex(gameDir, idx);
 }
 
+/**
+ * Kopiert eigene Dateien (.jar / .zip) ins Profil. Ohne festen Typ gehen .jar-Dateien zu den Mods
+ * und .zip-Dateien zu den Ressourcenpaketen.
+ */
+function addFiles(gameDir, type, files) {
+  const added = [];
+  for (const f of files) {
+    const ext = path.extname(f).toLowerCase();
+    const t = type && TYPES[type] ? type : ext === '.jar' ? 'mod' : 'resourcepack';
+    if (!TYPES[t].ext.includes(ext)) continue;
+    const dir = path.join(gameDir, TYPES[t].dir);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(f, path.join(dir, path.basename(f)));
+    added.push(path.basename(f));
+  }
+  return added;
+}
+
 // ---------- Installation ----------
 
 async function mrPickVersion(projectId, type, mcVersion) {
@@ -228,4 +246,4 @@ async function install({ source, id, type, gameDir, mcVersion, cfKey, title, ico
   return { added, skipped };
 }
 
-module.exports = { search, list, install, toggle, remove, CATEGORIES };
+module.exports = { search, list, install, toggle, remove, addFiles, readIndex, CATEGORIES };

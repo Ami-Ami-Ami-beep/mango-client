@@ -109,21 +109,130 @@
 
     <!-- PROFILE -->
     <section class="page" id="page-profiles">
-      <div class="page-head">
-        <div>
-          <h2>Profile</h2>
-          <p class="muted">Jedes Profil hat einen eigenen Spielordner mit Welten, Einstellungen und Mods.</p>
+      <!-- Übersicht -->
+      <div class="pview active" id="profileList">
+        <div class="page-head">
+          <div>
+            <h2>Profile</h2>
+            <p class="muted">Klick auf ein Profil, um seine Mods, Pakete und Einstellungen zu verwalten.</p>
+          </div>
+          <div class="head-actions">
+            <label class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="profileSearch" placeholder="Profile suchen…" autocomplete="off">
+            </label>
+            <button class="btn primary" id="newProfileBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Profil</button>
+          </div>
         </div>
-        <div class="head-actions">
-          <label class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="profileSearch" placeholder="Profile suchen…" autocomplete="off">
-          </label>
-          <button class="btn primary" id="newProfileBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Profil</button>
+        <div class="cards" id="profileCards"></div>
+        <div class="empty hidden" id="profileEmpty">Kein Profil passt zur Suche.</div>
+      </div>
+
+      <!-- Ein Profil -->
+      <div class="pview" id="profileDetail">
+        <button class="back-btn" id="pdBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Alle Profile</button>
+        <div class="pd-hero">
+          <div class="pd-hero-bg" id="pdHeroBg"></div>
+          <button class="pd-image" id="pdImage" title="Bild ändern">
+            <span id="pdImageInner"></span>
+            <span class="pd-image-edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
+          </button>
+          <div class="pd-info">
+            <h2 id="pdName">Profil</h2>
+            <div class="meta" id="pdTags"></div>
+            <p class="muted small" id="pdLast"></p>
+          </div>
+          <div class="pd-actions">
+            <button class="btn primary" id="pdPlay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Spielen</button>
+            <button class="btn icon" id="pdFolder" title="Ordner öffnen"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            <button class="btn icon" id="pdDuplicate" title="Duplizieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+            <button class="btn icon danger" id="pdDelete" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="seg" id="pdTabs">
+            <button class="active" data-tab="content">Inhalte <span class="count" id="pdCount">0</span></button>
+            <button data-tab="settings">Einstellungen</button>
+            <span class="seg-ink"></span>
+          </div>
+        </div>
+
+        <div class="pd-tab active" id="pdTab-content">
+          <div class="toolbar">
+            <div class="chips no-margin" id="installedFilter">
+              <button class="chip active" data-filter="all">Alle</button>
+              <button class="chip" data-filter="mod">Mods</button>
+              <button class="chip" data-filter="resourcepack">Ressourcenpakete</button>
+              <button class="chip" data-filter="shader">Shader</button>
+            </div>
+            <div class="head-actions">
+              <button class="btn small" id="pdAddFiles"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Datei hinzufügen</button>
+              <button class="btn small" id="openModsBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner</button>
+              <button class="btn small primary" id="pdBrowse"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Mods suchen</button>
+            </div>
+          </div>
+          <div class="mod-list" id="modList"></div>
+          <div class="empty hidden" id="modsEmpty">In diesem Profil ist noch nichts. Über „Mods suchen“ findest du Mods, Ressourcenpakete und Shader.</div>
+        </div>
+
+        <div class="pd-tab settings" id="pdTab-settings">
+          <div class="set-card">
+            <h3>Allgemein</h3>
+            <label class="field"><span>Name</span><input id="psName" maxlength="40"></label>
+            <div class="set-row">
+              <div><b>Profilbild</b><p>Eigenes Bild (PNG oder JPG), wird quadratisch zugeschnitten.</p></div>
+              <div class="head-actions">
+                <button class="btn small" id="psImagePick">Bild wählen</button>
+                <button class="btn small ghost" id="psImageClear">Entfernen</button>
+              </div>
+            </div>
+            <label class="field"><span>Notiz</span><input id="psNote" maxlength="200" placeholder="z. B. Für Bedwars auf …"></label>
+          </div>
+          <div class="set-card">
+            <h3>Version</h3>
+            <label class="field"><span>Minecraft-Version</span><select id="psVersion"></select></label>
+            <div class="set-row">
+              <div><b>Mango Client laden</b><p id="psMangoHint">Lädt die Mango-Client-Mod beim Start.</p></div>
+              <label class="switch"><input type="checkbox" id="psMango"><span></span></label>
+            </div>
+          </div>
+          <div class="set-card">
+            <h3>Spiel</h3>
+            <div class="set-row">
+              <div><b>Eigener Arbeitsspeicher</b><p id="psRamHint">Aus: Wert aus den Launcher-Einstellungen.</p></div>
+              <label class="switch"><input type="checkbox" id="psRamOn"><span></span></label>
+            </div>
+            <div class="set-row column" id="psRamRow">
+              <div class="row-between"><b>Arbeitsspeicher</b><span class="ram-value" id="psRamValue">4.0 GB</span></div>
+              <input type="range" id="psRam" min="1024" max="16384" step="512" class="slider">
+            </div>
+            <div class="set-row">
+              <div><b>Fenstergröße</b><p>Leer lassen für die Minecraft-Standardgröße.</p></div>
+              <div class="res-input">
+                <input id="psWidth" type="number" min="320" placeholder="Breite">
+                <span>×</span>
+                <input id="psHeight" type="number" min="240" placeholder="Höhe">
+              </div>
+            </div>
+            <div class="set-row">
+              <div><b>Vollbild</b><p>Startet direkt im Vollbild.</p></div>
+              <label class="switch"><input type="checkbox" id="psFullscreen"><span></span></label>
+            </div>
+            <div class="set-row column">
+              <div><b>Server automatisch beitreten</b><p>Beim Start direkt verbinden, z. B. <code>hypixel.net</code> oder <code>localhost:25565</code>.</p></div>
+              <div class="path-input"><input id="psServer" placeholder="Leer = Hauptmenü" spellcheck="false"></div>
+            </div>
+          </div>
+          <details class="set-card advanced">
+            <summary><h3>Erweitert</h3><span class="muted small">Nur wenn du weißt, was du tust</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="set-row column">
+              <div><b>Java-Argumente</b><p>Werden zusätzlich übergeben, z. B. <code>-XX:+UseZGC</code>.</p></div>
+              <div class="path-input"><input id="psJvm" spellcheck="false"></div>
+            </div>
+          </details>
         </div>
       </div>
-      <div class="cards" id="profileCards"></div>
-      <div class="empty hidden" id="profileEmpty">Kein Profil passt zur Suche.</div>
     </section>
 
     <!-- MODS -->
@@ -131,13 +240,12 @@
       <div class="page-head">
         <div>
           <h2>Mods &amp; Pakete</h2>
-          <p class="muted" id="modsSub">Für das aktive Profil.</p>
+          <p class="muted" id="modsSub">Beim Installieren wählst du das Profil aus.</p>
         </div>
-        <div class="seg" id="modsTabs">
-          <button class="active" data-view="discover">Entdecken</button>
-          <button data-view="installed">Installiert <span class="count" id="installedCount">0</span></button>
-          <span class="seg-ink"></span>
-        </div>
+        <label class="ver-pick" title="Nur Inhalte für diese Minecraft-Version anzeigen">
+          <span>Minecraft</span>
+          <select id="discVersion"></select>
+        </label>
       </div>
 
       <!-- Entdecken -->
@@ -161,21 +269,6 @@
         <div class="chips" id="categoryChips"></div>
         <div class="results" id="results"></div>
         <div class="results-foot"><button class="btn hidden" id="moreBtn">Mehr laden</button></div>
-      </div>
-
-      <!-- Installiert -->
-      <div class="mods-view" id="view-installed">
-        <div class="toolbar">
-          <div class="chips no-margin" id="installedFilter">
-            <button class="chip active" data-filter="all">Alle</button>
-            <button class="chip" data-filter="mod">Mods</button>
-            <button class="chip" data-filter="resourcepack">Ressourcenpakete</button>
-            <button class="chip" data-filter="shader">Shader</button>
-          </div>
-          <button class="btn small" id="openModsBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner öffnen</button>
-        </div>
-        <div class="mod-list" id="modList"></div>
-        <div class="empty hidden" id="modsEmpty">Hier ist noch nichts. Unter „Entdecken“ findest du Mods, Ressourcenpakete und Shader.</div>
       </div>
     </section>
 
@@ -245,6 +338,18 @@
       <div class="modal-actions">
         <button class="btn" data-close>Abbrechen</button>
         <button class="btn primary" id="pmSave">Speichern</button>
+      </div>
+    </div>
+
+    <div class="modal" id="installModal">
+      <div class="im-head">
+        <div class="rcard-icon" id="imIcon"></div>
+        <div style="min-width:0"><h3 id="imTitle">Installieren</h3><p class="muted small">In welches Profil? Du kannst mehrere anklicken.</p></div>
+      </div>
+      <div class="im-list" id="imList"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="imNewProfile"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Profil</button>
+        <button class="btn" data-close>Fertig</button>
       </div>
     </div>
 

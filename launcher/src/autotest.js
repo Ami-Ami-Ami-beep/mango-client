@@ -43,15 +43,29 @@ module.exports = function autotest(win, outDir) {
       await wait(1200);
       await js(`document.querySelector('#discoverSearch').value='zoomify'; document.querySelector('#discoverSearch').dispatchEvent(new Event('input'))`);
       await wait(2500);
+      // Installieren: Dialog mit Profilauswahl, erstes Profil anklicken
       await js(`document.querySelector('#results [data-install="0"]').click()`);
+      await wait(900);
+      await shot('modal-install-pick');
+      await js(`document.querySelector('#imList .im-row').click()`);
       for (let i = 0; i < 30; i++) {
         await wait(1000);
-        if (await js(`!!document.querySelector('#results [data-install="0"].installed')`)) break;
+        if (await js(`!!document.querySelector('#imList .im-row.done')`)) break;
       }
+      await shot('modal-install-done');
+      await js(`document.querySelector('#installModal [data-close]').click()`);
+      await wait(600);
       await shot('mods-installed-zoomify');
-      await js(`document.querySelector('#modsTabs [data-view="installed"]').click()`);
+      // Profil-Detailansicht: Inhalte und Einstellungen
+      await js(`window.__mangoUI.showPage('profiles')`);
+      await wait(900);
+      await js(`document.querySelector('.pcard [data-act="open"]').click()`);
       await wait(1500);
-      await shot('mods-installed-list');
+      await shot('profile-detail-content');
+      await js(`document.querySelector('#pdTabs [data-tab="settings"]').click()`);
+      await wait(1500);
+      await shot('profile-detail-settings');
+      await js(`document.querySelector('#pdBack').click()`);
       await js(`window.__mangoUI.showPage('settings')`);
       await wait(600);
       await js(`document.getElementById('advanced').open = true`);
@@ -70,6 +84,10 @@ module.exports = function autotest(win, outDir) {
       await wait(2500);
       await shot('modal-profile');
       await js(`document.querySelector('#profileModal [data-close]').click()`);
+      if (process.env.MANGO_AUTOTEST_NOLAUNCH) { // nur Oberfläche testen
+        fs.writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(result, null, 2));
+        return setTimeout(() => win.close(), 500);
+      }
       await js(`window.__mangoUI.showPage('play')`);
       await wait(900);
       await js(`document.getElementById('launchBtn').click()`);

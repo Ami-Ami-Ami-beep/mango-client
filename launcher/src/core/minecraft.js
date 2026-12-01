@@ -137,6 +137,15 @@ function flattenArgs(list, features) {
   return out;
 }
 
+/** Zerlegt "-Xss2M -Dfoo=\"a b\"" in einzelne Argumente (Anführungszeichen halten Leerzeichen zusammen). */
+function splitArgs(s) {
+  const out = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let m;
+  while ((m = re.exec(String(s || '')))) out.push(m[1] ?? m[2] ?? m[3]);
+  return out;
+}
+
 function offlineUuid(name) {
   const h = crypto.createHash('md5').update('OfflinePlayer:' + name).digest();
   h[6] = (h[6] & 0x0f) | 0x30;
@@ -358,7 +367,8 @@ class GameManager {
     const fill = (s) => s.replace(/\$\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
     const features = {};
 
-    const ram = Math.max(1024, Math.floor(Number(settings.ramMb) || 4096));
+    // Profil-Werte gehen vor den globalen Einstellungen
+    const ram = Math.max(1024, Math.floor(Number(profile.ramMb) || Number(settings.ramMb) || 4096));
     const userJvm = flattenArgs(vj.arguments['default-user-jvm'], features).filter((a) => !/^-Xm[sx]/.test(a));
     const jvm = [
       `-Xmx${ram}M`,
@@ -368,6 +378,7 @@ class GameManager {
       ...flattenArgs(fj.arguments && fj.arguments.jvm, features).map(fill),
     ];
     if (mangoJar) jvm.push(`-Dfabric.addMods=${mangoJar}`);
+    jvm.push(...splitArgs(profile.jvmArgs));
     // Die Mojang-Logging-Konfiguration (loggingArg) schreibt XML für Launcher-Logviewer.
     // Wir lassen sie weg, damit das Spiel-Protokoll im Launcher als normaler Text lesbar ist.
     void loggingArg;
@@ -375,6 +386,11 @@ class GameManager {
       ...flattenArgs(vj.arguments.game, features).map(fill),
       ...flattenArgs(fj.arguments && fj.arguments.game, features).map(fill),
     ];
+    const w = Math.floor(Number(profile.width)), h = Math.floor(Number(profile.height));
+    if (w >= 320 && h >= 240) game.push('--width', String(w), '--height', String(h));
+    if (profile.fullscreen) game.push('--fullscreen');
+    const server = String(profile.server || '').trim();
+    if (/^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(server)) game.push('--quickPlayMultiplayer', server);
     const args = [...jvm, fj.mainClass, ...game];
 
     fs.mkdirSync(path.join(gameDir, 'logs'), { recursive: true });

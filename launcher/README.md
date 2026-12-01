@@ -23,10 +23,21 @@ Beim ersten LAUNCH lädt der Launcher Minecraft 26.3, Fabric Loader 0.20.1 und F
 | `src/core/store.js` | Speichert Einstellungen und Profile (`launcher.json`) |
 | `renderer/` | Oberfläche (HTML, CSS, JS) |
 
+## Profile
+
+Seite **PROFILE**: Klick auf ein Profil öffnet seine Detailansicht.
+- **Inhalte:** Mods, Ressourcenpakete und Shader des Profils an-/ausschalten, löschen, eigene
+  `.jar`/`.zip`-Dateien hinzufügen oder über „Mods suchen“ neue finden.
+- **Einstellungen:** Name, eigenes Profilbild (PNG/JPG, wird auf 160 px zugeschnitten), Notiz,
+  Minecraft-Version, Mango Client an/aus, eigener RAM-Wert, Fenstergröße, Vollbild, Server beim
+  Start direkt betreten, zusätzliche Java-Argumente.
+- Oben: Spielen, Ordner öffnen, Duplizieren (ohne Welten), Löschen.
+
 ## Mods, Ressourcenpakete, Shader
 
-Seite **MODS → Entdecken**: Kategorien (PvP, Performance, HUD …), Suche, Quelle Modrinth oder
-CurseForge. „Installieren“ lädt die passende Version fürs aktive Profil samt Pflicht-Abhängigkeiten.
+Seite **MODS**: Kategorien (PvP, Performance, HUD …), Suche, Quelle Modrinth oder CurseForge, oben
+rechts die Minecraft-Version. „Installieren“ fragt, in welche Profile es soll (mehrere möglich), und
+lädt jeweils die passende Version samt Pflicht-Abhängigkeiten.
 Shader installieren automatisch Iris + Sodium mit. CurseForge braucht einen eigenen API-Schlüssel
 (kostenlos unter console.curseforge.com, eintragen unter Einstellungen → Erweitert), Modrinth nicht.
 

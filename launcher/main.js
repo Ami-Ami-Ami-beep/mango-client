@@ -1,5 +1,5 @@
 // Mango Launcher – Hauptprozess (Fenster, Dateien, Spielstart, Login)
-const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -126,15 +126,80 @@ ipcMain.handle('profiles:create', (_e, { name, version }) => {
   return publicState();
 });
 
-ipcMain.handle('profiles:update', (_e, { id, name, version, mango }) => {
-  const p = store.data.profiles.find((x) => x.id === id);
+const num = (v, min, max) => {
+  if (v === null || v === '' || v === undefined) return null;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null;
+};
+
+ipcMain.handle('profiles:update', (_e, patch) => {
+  const p = profileById(patch && patch.id);
   if (p) {
-    if (name != null) p.name = String(name).slice(0, 40);
-    if (version != null) p.version = version;
-    if (mango != null) p.mango = !!mango;
+    const has = (k) => Object.prototype.hasOwnProperty.call(patch, k);
+    if (has('name')) p.name = String(patch.name || 'Profil').slice(0, 40);
+    if (has('version')) p.version = String(patch.version);
+    if (has('mango')) p.mango = !!patch.mango;
+    if (has('ramMb')) p.ramMb = num(patch.ramMb, 1024, 65536);
+    if (has('width')) p.width = num(patch.width, 320, 7680);
+    if (has('height')) p.height = num(patch.height, 240, 4320);
+    if (has('fullscreen')) p.fullscreen = !!patch.fullscreen;
+    if (has('server')) p.server = String(patch.server || '').trim().slice(0, 120);
+    if (has('jvmArgs')) p.jvmArgs = String(patch.jvmArgs || '').slice(0, 1000);
+    if (has('note')) p.note = String(patch.note || '').slice(0, 200);
+    if (p.version !== MANGO_MC_VERSION) p.mango = false;
     store.save();
   }
   return publicState();
+});
+
+// Eigenes Profilbild: mittig quadratisch zuschneiden, auf 160 px verkleinern, als data:-URL speichern
+ipcMain.handle('profiles:pickImage', async (_e, id) => {
+  const p = profileById(id);
+  if (!p) return publicState();
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Profilbild auswählen',
+    filters: [{ name: 'Bilder', extensions: ['png', 'jpg', 'jpeg'] }],
+    properties: ['openFile'],
+  });
+  if (r.canceled) return publicState();
+  let img = nativeImage.createFromPath(r.filePaths[0]);
+  if (img.isEmpty()) throw new Error('Das Bild konnte nicht gelesen werden (PNG oder JPG).');
+  const { width, height } = img.getSize();
+  const side = Math.min(width, height);
+  img = img.crop({ x: Math.floor((width - side) / 2), y: Math.floor((height - side) / 2), width: side, height: side });
+  p.image = img.resize({ width: 160, height: 160, quality: side < 160 ? 'good' : 'best' }).toDataURL();
+  store.save();
+  return publicState();
+});
+
+ipcMain.handle('profiles:clearImage', (_e, id) => {
+  const p = profileById(id);
+  if (p) { p.image = null; store.save(); }
+  return publicState();
+});
+
+// Kopie mit allen Einstellungen, Mods, Paketen und Optionen (ohne Welten)
+ipcMain.handle('profiles:duplicate', (_e, id) => {
+  const src = profileById(id);
+  if (!src) return publicState();
+  const copy = { ...src, ...newProfile(`${src.name} (Kopie)`.slice(0, 40), src.version) };
+  for (const k of Object.keys(src)) if (!['id', 'name', 'created', 'lastPlayed'].includes(k)) copy[k] = src[k];
+  const from = profileDir(src.id);
+  const to = profileDir(copy.id);
+  fs.mkdirSync(to, { recursive: true });
+  for (const entry of ['mods', 'resourcepacks', 'shaderpacks', 'config', 'options.txt', 'servers.dat', '.mango-content.json']) {
+    const s = path.join(from, entry);
+    if (fs.existsSync(s)) fs.cpSync(s, path.join(to, entry), { recursive: true });
+  }
+  store.data.profiles.push(copy);
+  store.save();
+  return publicState();
+});
+
+ipcMain.handle('profiles:openFolder', (_e, id) => {
+  const dir = profileDir(id);
+  fs.mkdirSync(dir, { recursive: true });
+  shell.openPath(dir);
 });
 
 ipcMain.handle('profiles:delete', (_e, id) => {
@@ -155,29 +220,48 @@ ipcMain.handle('versions:list', async () => {
   try { return await listVersions(); } catch { return [MANGO_MC_VERSION]; }
 });
 
-// ---------- Mods ----------
+// ---------- Mods (immer für ein bestimmtes Profil) ----------
 function currentProfile() {
   return store.data.profiles.find((x) => x.id === store.data.selectedProfile) || store.data.profiles[0];
 }
-function profileDir() {
-  return path.join(ROOT, 'instances', currentProfile().id);
+function profileById(id) {
+  return store.data.profiles.find((x) => x.id === id) || null;
 }
-ipcMain.handle('content:list', () => content.list(profileDir()));
-ipcMain.handle('content:toggle', (_e, { type, file }) => { content.toggle(profileDir(), type, file); return content.list(profileDir()); });
-ipcMain.handle('content:remove', (_e, { type, file }) => { content.remove(profileDir(), type, file); return content.list(profileDir()); });
-ipcMain.handle('content:openFolder', (_e, type) => {
-  const dir = content.list(profileDir()).dirs[type] || profileDir();
+function profileDir(id) {
+  const p = profileById(id) || currentProfile();
+  return path.join(ROOT, 'instances', p.id);
+}
+ipcMain.handle('content:list', (_e, pid) => content.list(profileDir(pid)));
+ipcMain.handle('content:toggle', (_e, { pid, type, file }) => { content.toggle(profileDir(pid), type, file); return content.list(profileDir(pid)); });
+ipcMain.handle('content:remove', (_e, { pid, type, file }) => { content.remove(profileDir(pid), type, file); return content.list(profileDir(pid)); });
+ipcMain.handle('content:openFolder', (_e, { pid, type }) => {
+  const dir = content.list(profileDir(pid)).dirs[type] || profileDir(pid);
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
 });
+// Welche Projekte sind in welchem Profil installiert? { profilId: ["modrinth:abc", …] }
+ipcMain.handle('content:installedMap', () =>
+  Object.fromEntries(store.data.profiles.map((p) => [p.id, Object.keys(content.readIndex(profileDir(p.id)))])));
+ipcMain.handle('content:addFiles', async (_e, { pid, type }) => {
+  const exts = type === 'mod' ? ['jar'] : type ? ['zip'] : ['jar', 'zip'];
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Dateien ins Profil kopieren',
+    filters: [{ name: 'Mods & Pakete', extensions: exts }],
+    properties: ['openFile', 'multiSelections'],
+  });
+  const added = r.canceled ? [] : content.addFiles(profileDir(pid), type, r.filePaths);
+  return { added, list: content.list(profileDir(pid)) };
+});
 ipcMain.handle('content:search', (_e, q) =>
-  content.search({ ...q, mcVersion: currentProfile().version, cfKey: store.data.settings.cfApiKey.trim() }));
+  content.search({ ...q, mcVersion: q.mcVersion || currentProfile().version, cfKey: store.data.settings.cfApiKey.trim() }));
 ipcMain.handle('content:install', async (_e, item) => {
+  const p = profileById(item.pid);
+  if (!p) throw new Error('Dieses Profil gibt es nicht mehr.');
   const r = await content.install(
-    { ...item, gameDir: profileDir(), mcVersion: currentProfile().version, cfKey: store.data.settings.cfApiKey.trim() },
-    (step) => send('content:step', step),
+    { ...item, gameDir: profileDir(p.id), mcVersion: p.version, cfKey: store.data.settings.cfApiKey.trim() },
+    (step) => send('content:step', { pid: p.id, step }),
   );
-  return { ...r, list: content.list(profileDir()) };
+  return { ...r, list: content.list(profileDir(p.id)) };
 });
 ipcMain.handle('content:openPage', (_e, url) => {
   const u = new URL(url);

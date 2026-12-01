@@ -7,6 +7,18 @@ const crypto = require('crypto');
 
 const DEFAULT_MOD_JAR = path.resolve(__dirname, '..', '..', '..', 'build', 'libs', 'mango-client-1.0.0.jar');
 
+// Profil-Einstellungen; leere Werte heißen "wie in den Launcher-Einstellungen"
+const PROFILE_DEFAULTS = {
+  image: null, // eigenes Bild als data:-URL (quadratisch, 160 px)
+  ramMb: null, // null = globaler Wert
+  width: null, // Fenstergröße beim Start, null = Minecraft-Standard
+  height: null,
+  fullscreen: false,
+  server: '', // beim Start direkt diesem Server beitreten (host[:port])
+  jvmArgs: '', // zusätzliche Java-Argumente
+  note: '',
+};
+
 function newProfile(name, version = '26.3') {
   return {
     id: crypto.randomUUID(),
@@ -15,6 +27,7 @@ function newProfile(name, version = '26.3') {
     mango: true,
     created: Date.now(),
     lastPlayed: 0,
+    ...PROFILE_DEFAULTS,
   };
 }
 
@@ -55,7 +68,9 @@ class Store {
         ...def,
         ...raw,
         settings: { ...def.settings, ...(raw.settings || {}) },
-        profiles: raw.profiles && raw.profiles.length ? raw.profiles : def.profiles,
+        profiles: raw.profiles && raw.profiles.length
+          ? raw.profiles.map((p) => ({ ...PROFILE_DEFAULTS, ...p }))
+          : def.profiles,
       };
     } catch {
       return def;
@@ -67,4 +82,4 @@ class Store {
   }
 }
 
-module.exports = { Store, newProfile, DEFAULT_MOD_JAR };
+module.exports = { Store, newProfile, PROFILE_DEFAULTS, DEFAULT_MOD_JAR };
