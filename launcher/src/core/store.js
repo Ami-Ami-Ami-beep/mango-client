@@ -34,10 +34,7 @@ class Store {
         ramMb: 4096,
         javaAuto: true, // Java automatisch finden oder herunterladen
         javaPath: '',
-        modJar: '', // leer = build/libs/mango-client-1.0.0.jar im Projekt
         cfApiKey: '', // optional: eigener CurseForge-API-Schlüssel
-        // Client-ID einer eigenen Azure-App (für den offiziellen Microsoft-Login).
-        msClientId: '',
         closeOnLaunch: false,
         animations: true,
       },
@@ -52,7 +49,7 @@ class Store {
     try {
       const raw = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       // Alte Einstellungen: Standard-Pfade zählen jetzt als 'automatisch'
-      if (raw.settings && raw.settings.modJar === DEFAULT_MOD_JAR) raw.settings.modJar = '';
+      if (raw.settings) delete raw.settings.modJar; // steht jetzt in dev-config.json
       if (raw.settings && raw.settings.javaAuto === undefined) raw.settings.javaPath = '';
       return {
         ...def,

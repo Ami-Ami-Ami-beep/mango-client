@@ -25,9 +25,26 @@ function send(channel, payload) {
 }
 
 /** Einstellungen mit Automatik-Werten (leerer Mod-Pfad = Standard-Pfad im Projekt) */
+// Entwickler-Einstellungen (Spieler sehen sie nicht): launcher/dev-config.json
+// { "msClientId": "<Azure-Anwendungs-ID>", "modJar": "<optional: Pfad zur Mango-Client-JAR>" }
+const DEV_CONFIG = path.join(__dirname, 'dev-config.json');
+function devConfig() {
+  try { return JSON.parse(fs.readFileSync(DEV_CONFIG, 'utf8')); } catch { return {}; }
+}
+// Einmalige Übernahme: früher stand die Client-ID in den Launcher-Einstellungen
+(function migrateClientId() {
+  const old = (store.data.settings.msClientId || '').trim();
+  if (!old) return;
+  const dev = devConfig();
+  if (!dev.msClientId) fs.writeFileSync(DEV_CONFIG, JSON.stringify({ ...dev, msClientId: old }, null, 2));
+  delete store.data.settings.msClientId;
+  store.save();
+})();
+const msClientId = () => String(devConfig().msClientId || '').trim();
+
 function effectiveSettings() {
   const s = store.data.settings;
-  return { ...s, modJar: s.modJar || DEFAULT_MOD_JAR };
+  return { ...s, modJar: devConfig().modJar || DEFAULT_MOD_JAR };
 }
 
 function publicState() {
@@ -40,7 +57,7 @@ function publicState() {
     modJarExists: fs.existsSync(effectiveSettings().modJar),
     javaExists: d.settings.javaAuto || fs.existsSync(d.settings.javaPath),
     javaFound: d.settings.javaAuto ? findInstalledJava(25, ROOT) : null,
-    defaultModJar: DEFAULT_MOD_JAR,
+    msAvailable: !!msClientId(),
     running: !!game.running,
     mangoVersion: MANGO_MC_VERSION,
     maxRamMb: Math.max(2048, Math.floor(os.totalmem() / 1024 / 1024 / 512) * 512 - 1024),
@@ -86,7 +103,7 @@ ipcMain.on('window:close', () => win.close());
 ipcMain.handle('state:get', () => publicState());
 
 ipcMain.handle('settings:set', (_e, patch) => {
-  const allowed = ['accent', 'ramMb', 'javaPath', 'javaAuto', 'modJar', 'msClientId', 'cfApiKey', 'closeOnLaunch', 'animations'];
+  const allowed = ['accent', 'ramMb', 'javaPath', 'javaAuto', 'cfApiKey', 'closeOnLaunch', 'animations'];
   for (const k of Object.keys(patch || {})) if (allowed.includes(k)) store.data.settings[k] = patch[k];
   store.save();
   return publicState();
@@ -178,7 +195,7 @@ ipcMain.handle('account:offline', (_e, name) => {
 });
 
 ipcMain.handle('account:msStart', async () => {
-  const clientId = store.data.settings.msClientId.trim();
+  const clientId = msClientId();
   const dc = await auth.startDeviceCode(clientId);
   authCancelled = false;
   (async () => {
@@ -224,7 +241,7 @@ async function accountForLaunch() {
   if (msSession && msSession.expiresAt > Date.now() + 60000) return msSession;
   if (!a.refreshEnc) throw new Error('Microsoft-Sitzung abgelaufen. Bitte neu anmelden.');
   const refresh = safeStorage.decryptString(Buffer.from(a.refreshEnc, 'base64'));
-  const tok = await auth.refreshMsToken(store.data.settings.msClientId.trim(), refresh);
+  const tok = await auth.refreshMsToken(msClientId(), refresh);
   msSession = await auth.minecraftFromMs(tok.access_token);
   if (tok.refresh_token) a.refreshEnc = safeStorage.encryptString(tok.refresh_token).toString('base64');
   store.save();

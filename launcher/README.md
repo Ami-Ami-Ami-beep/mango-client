@@ -40,10 +40,16 @@ offizielle Java-Laufzeit von Mojang nach `.mangolauncher\runtime`. Ein eigener P
 
 - **Offline (Test):** nur für lokale Tests, Einzelspieler funktioniert, Online-Server nicht.
 - **Microsoft:** Anmeldung nur auf der offiziellen Microsoft-Seite per Code, der Launcher fragt und
-  speichert nie ein Passwort. Dafür braucht es eine eigene Azure-App-Registrierung
-  (Client-ID unter Einstellungen → Microsoft-Konto) mit erlaubten „öffentlichen Clientflows“, die
-  Mojang für die Minecraft-API freigeschaltet hat. Gespeichert wird nur ein Refresh-Token,
-  verschlüsselt durch Windows.
+  speichert nie ein Passwort. Der Knopf erscheint nur, wenn der Entwickler eine Azure-Client-ID in
+  `launcher/dev-config.json` hinterlegt hat (Vorlage: `dev-config.example.json`, die echte Datei ist nicht
+  im Repository). Gespeichert wird nur ein Refresh-Token, verschlüsselt durch Windows.
+
+## Mango-Client-Datei
+
+Die JAR liegt nicht im sichtbaren `mods`-Ordner der Profile, sondern in `.mangolauncher\runtime\mango`
+(unter Windows versteckt) und wird per `-Dfabric.addMods` geladen. Standardquelle ist
+`build/libs/mango-client-1.0.0.jar`, ein anderer Pfad kann als `modJar` in `dev-config.json` stehen.
+Das versteckt die Datei nur vor normalen Spielern, es ist kein Kopierschutz.
 
 ## Entwickler-Test
 

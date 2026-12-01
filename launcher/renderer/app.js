@@ -524,16 +524,13 @@ function renderSettings() {
   slider.value = s.ramMb;
   updateRam();
   if (document.activeElement !== $('#javaPath')) $('#javaPath').value = s.javaPath;
-  if (document.activeElement !== $('#modPath')) { $('#modPath').value = s.modJar; $('#modPath').placeholder = state.defaultModJar; }
   if (document.activeElement !== $('#cfKey')) $('#cfKey').value = s.cfApiKey;
   $('#javaAuto').checked = s.javaAuto;
   $('#javaManual').classList.toggle('hidden', s.javaAuto);
   $('#javaInfo').textContent = s.javaAuto
     ? (state.javaFound ? 'Gefunden: ' + state.javaFound : 'Wird beim ersten Start automatisch heruntergeladen (offizielles Java von Mojang).')
     : 'Aus: Es wird der eigene Java-Pfad unten benutzt.';
-  if (document.activeElement !== $('#clientId')) $('#clientId').value = s.msClientId;
   $('#javaState').className = 'path-state ' + (state.javaExists ? 'ok' : 'bad');
-  $('#modState').className = 'path-state ' + (state.modJarExists ? 'ok' : 'bad');
   $('#rootInfo').textContent = `Spieldateien: ${state.rootDir}`;
 }
 
@@ -559,17 +556,11 @@ function bindPath(inputId, key) {
   });
 }
 bindPath('#javaPath', 'javaPath');
-bindPath('#modPath', 'modJar');
-bindPath('#clientId', 'msClientId');
 bindPath('#cfKey', 'cfApiKey');
 $('#javaAuto').onchange = async (e) => { state = await api.setSettings({ javaAuto: e.target.checked }); renderSettings(); };
 $('#javaBrowse').onclick = async () => {
   const f = await api.pickFile('java');
   if (f) { state = await api.setSettings({ javaPath: f }); renderSettings(); }
-};
-$('#modBrowse').onclick = async () => {
-  const f = await api.pickFile('mod');
-  if (f) { state = await api.setSettings({ modJar: f }); renderSettings(); }
 };
 
 // ---------- Konto-Dialog ----------
@@ -581,7 +572,9 @@ function selectTab(name) {
 }
 $$('.tab').forEach((t) => (t.onclick = () => selectTab(t.dataset.tab)));
 $('#accountChip').onclick = () => {
-  selectTab(state.account.type === 'microsoft' || state.settings.msClientId ? 'ms' : 'offline');
+  // Microsoft-Login nur zeigen, wenn der Entwickler eine Client-ID hinterlegt hat
+  $('.tabs').classList.toggle('hidden', !state.msAvailable);
+  selectTab(state.msAvailable ? 'ms' : 'offline');
   $('#offlineName').value = state.account.type === 'offline' ? state.account.name : '';
   openModal('accountModal');
 };
@@ -645,7 +638,7 @@ $('#logoutBtn').onclick = async () => {
   renderSettings();
   if (state.running) setGameState('running');
   requestAnimationFrame(() => moveIndicator($('.nav-item.active')));
-  if (!state.modJarExists) setStatus('Hinweis: Mango-Client-Datei nicht gefunden (Einstellungen → Erweitert)', 'err');
+  if (!state.modJarExists) setStatus('Hinweis: Mango-Client-Datei nicht gefunden (bitte den Mango Client neu bauen)', 'err');
 })();
 
 // Für automatische Tests

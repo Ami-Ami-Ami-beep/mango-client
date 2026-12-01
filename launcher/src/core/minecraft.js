@@ -263,15 +263,22 @@ class GameManager {
     const wanted = [];
     const apiFile = await this.ensureFabricApi(mc);
     if (apiFile) wanted.push(apiFile);
+    // Der Mango Client liegt NICHT im sichtbaren mods-Ordner, sondern in einem versteckten
+    // Launcher-Ordner und wird beim Start über -Dfabric.addMods geladen.
+    let mangoJar = null;
     if (profile.mango && mc === MANGO_MC_VERSION) {
       if (!fs.existsSync(settings.modJar)) {
-        throw new Error(`Mango-Client-Datei nicht gefunden:\n${settings.modJar}\nBitte zuerst die Mod bauen (gradlew build) oder den Pfad in den Einstellungen anpassen.`);
+        throw new Error('Die Mango-Client-Datei fehlt. Bitte den Mango Client neu bauen (gradlew build).');
       }
-      wanted.push(settings.modJar);
+      mangoJar = this.prepareHiddenMango(settings.modJar);
     }
     this.syncManagedMods(modsDir, wanted);
+    // alte, sichtbare Kopien des Mango Clients entfernen
+    for (const f of fs.readdirSync(modsDir)) {
+      if (/^mango-client.*\.jar(\.disabled)?$/i.test(f)) fs.rmSync(path.join(modsDir, f), { force: true });
+    }
 
-    return { vj, fj, classpath, gameDir, loggingArg };
+    return { vj, fj, classpath, gameDir, loggingArg, mangoJar };
   }
 
   async ensureFabricApi(mc) {
@@ -286,6 +293,21 @@ class GameManager {
     const file = ver.files.find((f) => f.primary) || ver.files[0];
     const dest = this.dir('cache', 'mods', file.filename);
     await download(file.url, dest, { sha1: file.hashes.sha1, size: file.size });
+    return dest;
+  }
+
+  /** Kopiert die Mango-Client-JAR in den versteckten Ordner <root>/runtime/mango. */
+  prepareHiddenMango(srcJar) {
+    const dir = this.dir('runtime', 'mango');
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, 'client.jar');
+    const st = fs.statSync(srcJar);
+    const cur = fs.existsSync(dest) && fs.statSync(dest);
+    if (!cur || cur.size !== st.size || cur.mtimeMs < st.mtimeMs) fs.copyFileSync(srcJar, dest);
+    if (process.platform === 'win32') {
+      // Ordner unter Windows als versteckt markieren
+      require('child_process').spawnSync('attrib', ['+h', dir], { windowsHide: true });
+    }
     return dest;
   }
 
@@ -306,7 +328,7 @@ class GameManager {
 
   async launch(profile, settings, account, { onProgress, onLog, onExit }) {
     if (this.running) throw new Error('Das Spiel läuft bereits.');
-    const { vj, fj, classpath, gameDir, loggingArg } = await this.install(profile, settings, onProgress);
+    const { vj, fj, classpath, gameDir, loggingArg, mangoJar } = await this.install(profile, settings, onProgress);
     onProgress && onProgress({ stage: 'Spiel wird gestartet' });
 
     const java = await resolveJava(settings, vj.javaVersion, this.root, onProgress);
@@ -345,6 +367,7 @@ class GameManager {
       ...flattenArgs(vj.arguments.jvm, features).map(fill),
       ...flattenArgs(fj.arguments && fj.arguments.jvm, features).map(fill),
     ];
+    if (mangoJar) jvm.push(`-Dfabric.addMods=${mangoJar}`);
     // Die Mojang-Logging-Konfiguration (loggingArg) schreibt XML für Launcher-Logviewer.
     // Wir lassen sie weg, damit das Spiel-Protokoll im Launcher als normaler Text lesbar ist.
     void loggingArg;

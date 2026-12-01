@@ -43,3 +43,4 @@ replay_*.log
 
 node_modules/
 *.log
+launcher/dev-config.json
